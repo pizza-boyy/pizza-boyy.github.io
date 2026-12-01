@@ -1,0 +1,18 @@
+PIZZA BOY — AGGIORNAMENTI
+
+1) CITTÀ NELL'INDIRIZZO
+Nei moduli di ordine a domicilio è ora obbligatoria anche la città, oltre a via e numero civico. La città viene inviata nel payload, validata dalla Edge Function e mostrata nel gestionale insieme all'indirizzo.
+
+2) STATISTICHE
+La sezione Statistiche ricarica ordini e prenotazioni dal database quando viene aperta e quando si applicano/cambiano i filtri. I filtri data sono inclusivi per l'intera giornata.
+
+3) ACCESSI
+Il sito registra gli accessi tramite pb_record_access() (già richiamata da site-controls.js). Se il contatore resta vuoto, eseguire supabase/gestionale-estensioni.sql nel SQL Editor.
+
+4) IP CONSENSI COOKIE
+La Edge Function record-consent acquisisce l'IP lato server (cf-connecting-ip / x-forwarded-for) e lo salva in pb_consent_logs. Eseguire supabase/consent-ip.sql nel SQL Editor e distribuire la Edge Function aggiornata: npx supabase functions deploy record-consent
+
+Nota privacy: l'indirizzo IP è un dato personale. Mantieni l'accesso al registro limitato agli amministratori autorizzati e definisci un periodo di conservazione adeguato nell'informativa.
+
+5) SUBMIT ORDINI
+Dopo la modifica della validazione server, distribuire anche: npx supabase functions deploy submit-public

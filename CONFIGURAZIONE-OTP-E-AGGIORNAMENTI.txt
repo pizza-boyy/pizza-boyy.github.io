@@ -1,0 +1,32 @@
+PIZZA BOY — OPERAZIONI SUPABASE NECESSARIE
+
+1) SQL Editor: esegui in ordine, se non già eseguiti:
+   - supabase-setup.sql
+   - supabase/catalogo-admin.sql
+   - supabase/gestionale-estensioni.sql
+   - supabase/consent-ip.sql
+
+2) Deploy delle Edge Functions (la configurazione in supabase/config.toml disabilita il controllo JWT automatico perché la funzione effettua la verifica email in modo esplicito):
+   - submit-public (cartella supabase/functions/submit-public)
+   - record-consent (cartella supabase/functions/record-consent)
+   Mantieni i secrets SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY configurati in Supabase. Non inserirli nei file pubblici.
+
+3) OTP email: in Supabase Dashboard > Authentication > Providers > Email abilita Email OTP. In Authentication > Email Templates verifica che il template di conferma includa {{ .Token }} (codice OTP). Imposta una lunghezza token di 6 cifre e un intervallo di scadenza ragionevole. Per invii affidabili in produzione configura un SMTP provider; il servizio SMTP predefinito Supabase ha limiti di invio.
+
+4) Per i prodotti: verifica bucket Storage pb-product-images e policy admin previste in gestionale-estensioni.sql.
+
+NOTE IMPORTANTI
+- L'OTP viene richiesto prima di ogni ordine/prenotazione. La verifica usa Supabase Auth email OTP (non un provider OTP proprietario). La Edge Function controlla il token JWT, l’email autenticata e il claim AMR del JWT Supabase: il metodo OTP più recente deve avere un timestamp entro gli ultimi 10 minuti; una chiamata anonima o con sessione vecchia viene respinta. Ogni ordine/prenotazione richiede quindi un nuovo codice.
+- L'IP del consenso viene letto dalla Edge Function dal proxy (cf-connecting-ip / x-forwarded-for) e salvato in pb_consent_logs.ip_address. L'IP è dato personale: informativa, accessi e retention vanno configurati in modo conforme al GDPR.
+- Gli sconti vengono ricalcolati e verificati lato server; l'Edge Function richiede la tabella pb_discounts.
+- I report PDF si aprono nella finestra di stampa del browser: scegliere “Salva come PDF”.
+- Prima del deploy, testare OTP, ordini, prenotazioni e policy RLS sul progetto Supabase.
+
+COMANDI CLI (da eseguire dalla cartella principale del progetto)
+   supabase login
+   supabase link --project-ref iexgyhstwwbvacbayjng
+   supabase secrets set SUPABASE_SERVICE_ROLE_KEY=INSERISCI_LA_TUA_SECRET
+   supabase functions deploy submit-public
+   supabase functions deploy record-consent
+
+Non condividere né caricare la Secret key nel repository. La CLI usa supabase/config.toml per impostare verify_jwt=false; la function submit-public effettua la verifica JWT/email recente al proprio interno.

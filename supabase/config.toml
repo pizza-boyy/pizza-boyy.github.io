@@ -1,0 +1,5 @@
+[functions.submit-public]
+verify_jwt = false
+
+[functions.record-consent]
+verify_jwt = false
