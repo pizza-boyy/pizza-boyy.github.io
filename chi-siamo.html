@@ -587,7 +587,7 @@ select option{background:#171719!important;color:#fff!important}
             <a href="menu.html" onclick="toggleMobileNav()">Menu Pizze</a>
             <a href="prenota.html" onclick="toggleMobileNav()">Ordina Online</a>
             <a href="#prenota-tavolo" onclick="openBookingModal(); toggleMobileNav(); return false;">Prenota Tavolo</a>
-            <a href="chi-siamo.html" onclick="toggleMobileNav()">Chi Siamo</a>
+            <a href="chi-siamo.html" aria-current="page" onclick="toggleMobileNav()">Chi Siamo</a>
         </nav>
     </div>
 
@@ -1863,5 +1863,8 @@ body.pb-mobile-nav-locked{position:fixed!important;width:100%!important;overflow
 </style><style id="pb-booking-notes-style">
 .booking-notes-field{display:flex;flex-direction:column;gap:7px;min-width:0}.booking-notes-field label{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#bcb4b2}.booking-notes-field label span{color:#8f8585;font-weight:500;letter-spacing:0;text-transform:none}.booking-notes-field textarea{width:100%;min-height:84px;resize:vertical;padding:13px 14px;border:1px solid rgba(200,16,46,.38);border-radius:9px;background:#0d0d0e;color:#fff;font:500 13px/1.5 'DM Sans',sans-serif;outline:none}.booking-notes-field textarea:focus{border-color:#e33a53;box-shadow:0 0 0 3px rgba(200,16,46,.14)}.booking-notes-field textarea::placeholder{color:#777}.booking-notes-field small,.booking-notes-count{display:block;text-align:right;color:#888;font-size:10px}
 </style>
+
+
+<link rel="stylesheet" href="assets/css/pizzaboy.css?v=20261203-sidebarfix">
 </body>
 </html>
