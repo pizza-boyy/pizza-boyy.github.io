@@ -1570,3 +1570,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #ff3652!important;outline
   #booking-modal #book-date-field::-webkit-date-and-time-value,
   #page-booking-form #page-book-date::-webkit-date-and-time-value { text-align:center!important; transform:translateY(1px)!important; }
 }
+@media (max-width: 639px) {
+    main > section:first-of-type h1 {
+        font-size: 35px !important;
+    }
+}
