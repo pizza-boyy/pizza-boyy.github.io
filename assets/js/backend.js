@@ -2,6 +2,29 @@
   const ready=()=>Boolean(window.PB_SUPABASE_URL&&window.PB_SUPABASE_ANON_KEY&&window.supabase);
   let client=null;
 
+  function traduciErroreOTP(error){
+    const msg=String(error?.message||error||'').toLowerCase();
+
+    if(msg.includes('for security purposes') ||
+       msg.includes('request this after') ||
+       msg.includes('email rate limit exceeded') ||
+       msg.includes('too many requests')){
+      return 'Per motivi di sicurezza, attendi prima di richiedere un nuovo codice.';
+    }
+
+    if(msg.includes('invalid otp') ||
+       msg.includes('invalid token') ||
+       msg.includes('token is invalid')){
+      return 'Codice di verifica errato. Controlla il codice e riprova.';
+    }
+
+    if(msg.includes('expired')){
+      return "Il codice di verifica non è valido. Controlla il codice inserito e riprova."
+    }
+
+    return 'Si è verificato un errore durante la verifica. Riprova.';
+  }
+
   function db(){
     if(!ready())throw new Error('Configurazione cloud Supabase mancante.');
     if(!client)client=window.supabase.createClient(
@@ -107,7 +130,7 @@
       options:{shouldCreateUser:true}
     });
 
-    if(error)throw error;
+    if(error)throw new Error(traduciErroreOTP(error));
 
     const overlay=document.createElement('div');
 
@@ -195,7 +218,7 @@
         return true;
 
       }catch(e){
-        errorBox.textContent=e.message||'Codice non valido o scaduto. Riprova.';
+        errorBox.textContent=traduciErroreOTP(e);
         input.disabled=false;
         input.classList.remove('is-verifying');
         input.value='';
@@ -262,7 +285,7 @@
         errorBox.textContent='Nuovo codice inviato.';
 
       }catch(e){
-        errorBox.textContent=e.message||'Impossibile inviare il codice.';
+        errorBox.textContent=traduciErroreOTP(e);
 
       }finally{
         btn.disabled=false;
