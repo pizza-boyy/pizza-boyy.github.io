@@ -1208,3 +1208,168 @@ button:focus-visible,a:focus-visible{outline:2px solid #ff3652!important;outline
     -webkit-overflow-scrolling:touch !important;
   }
 }
+/* NUOVA SIDEBAR MOBILE PIZZA BOY */
+@media (max-width: 1023px) {
+  #mobile-nav-drawer {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    max-width: none !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: calc(env(safe-area-inset-top) + 26px) clamp(22px, 7vw, 34px) calc(env(safe-area-inset-bottom) + 24px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    z-index: 9999 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    border-top: 2px solid #c8102e !important;
+    background: radial-gradient(ellipse at 92% 0%, rgba(200,16,46,.22), transparent 38%), linear-gradient(155deg,#191416 0%,#0d0d0f 48%,#070708 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07) !important;
+    transform: translate3d(-101%,0,0) !important;
+    transition: transform .38s cubic-bezier(.22,1,.36,1) !important;
+    visibility: visible !important;
+  }
+
+  #mobile-nav-drawer.is-open {
+    transform: translate3d(0,0,0) !important;
+  }
+
+  #mobile-nav-drawer > div:first-child {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 76px !important;
+    margin: 0 0 clamp(38px,8vh,64px) !important;
+    padding: 0 0 22px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 18px !important;
+    border-bottom: 1px solid rgba(255,255,255,.12) !important;
+  }
+
+  #mobile-nav-drawer .drawer-brand {
+    min-width: 0 !important;
+    max-width: min(68vw,250px) !important;
+  }
+
+  #mobile-nav-drawer .pb-brand-logo {
+    display: block !important;
+    width: 100% !important;
+    max-width: 250px !important;
+    height: auto !important;
+  }
+
+  #mobile-nav-drawer > div:first-child button.mobile-drawer-close {
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    height: 48px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    border-radius: 50% !important;
+    background: rgba(255,255,255,.07) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25) !important;
+    font-size: 23px !important;
+  }
+
+  #mobile-nav-drawer nav.mobile-drawer-links {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    gap: 11px !important;
+  }
+
+  #mobile-nav-drawer nav.mobile-drawer-links a {
+    position: relative !important;
+    width: 100% !important;
+    min-height: 62px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 19px !important;
+    margin: 0 !important;
+    border: 1px solid rgba(255,255,255,.105) !important;
+    border-radius: 13px !important;
+    background: linear-gradient(105deg,rgba(255,255,255,.075),rgba(255,255,255,.018)) !important;
+    color: #f6f1ef !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 750 !important;
+    letter-spacing: .105em !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    text-align: left !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;
+    transition: background .2s ease,border-color .2s ease,transform .2s ease !important;
+  }
+
+  #mobile-nav-drawer nav.mobile-drawer-links a::after {
+    content: "\f054" !important;
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important;
+    margin-left: auto !important;
+    padding-left: 14px !important;
+    color: #e0445b !important;
+    font-size: 11px !important;
+  }
+
+  #mobile-nav-drawer nav.mobile-drawer-links a:first-child {
+    border-color: rgba(200,16,46,.55) !important;
+    background: linear-gradient(100deg,rgba(200,16,46,.23),rgba(255,255,255,.035)) !important;
+  }
+
+  #mobile-nav-drawer nav.mobile-drawer-links a:active,
+  #mobile-nav-drawer nav.mobile-drawer-links a:focus-visible {
+    outline: none !important;
+    border-color: rgba(225,38,59,.8) !important;
+    background: rgba(200,16,46,.18) !important;
+  }
+
+  #mobile-nav-drawer > div:last-child {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    margin: auto 0 0 !important;
+    padding: 28px 0 0 !important;
+    border-top: 1px solid rgba(255,255,255,.1) !important;
+  }
+
+  #mobile-nav-drawer > div:last-child button {
+    width: 100% !important;
+    min-height: 54px !important;
+    border: 1px solid rgba(225,38,59,.75) !important;
+    border-radius: 11px !important;
+    background: linear-gradient(110deg,#c8102e,#941027) !important;
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    letter-spacing: .14em !important;
+    box-shadow: 0 10px 28px rgba(200,16,46,.2) !important;
+  }
+
+  #pb-mobile-nav-overlay {
+    z-index: 9998 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mobile-nav-drawer {
+    transition: none !important;
+  }
+}
