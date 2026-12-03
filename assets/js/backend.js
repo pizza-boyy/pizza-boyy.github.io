@@ -19,7 +19,7 @@
     }
 
     if(msg.includes('expired')){
-      return "Il codice di verifica non è valido. Controlla il codice inserito e riprova."
+      return 'Il codice di verifica non è valido. Controlla il codice inserito e riprova.';
     }
 
     return 'Si è verificato un errore durante la verifica. Riprova.';
