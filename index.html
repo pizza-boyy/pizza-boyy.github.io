@@ -1081,62 +1081,66 @@ select option{background:#171719!important;color:#fff!important}
             </form>
         </div>
     </aside>
-
-    <div id="booking-modal" class="booking-modal fixed inset-0 z-[110] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="booking-title">
-        <div class="booking-panel relative w-full max-w-[760px]">
-            <div class="booking-hero">
-                <div class="booking-emblem"><i class="fa-solid fa-pizza-slice"></i></div>
-                <button type="button" class="booking-close" onclick="closeBookingModal()" aria-label="Chiudi prenotazione"><i class="fa-solid fa-xmark"></i></button>
-                <div class="booking-kicker"><span></span> PIZZA BOY · PRENOTAZIONI</div>
-                <h3 id="booking-title">Riserva il tuo <em>tavolo.</em></h3>
-                <p>La serata perfetta comincia da qui. Scegli quando venire e in quanti sarete.</p>
+  <div id="booking-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[110] hidden flex items-center justify-center p-4">
+        <div class="booking-panel relative w-full max-w-[760px] p-6 sm:p-9">
+            <div class="flex justify-between items-start border-b border-white/10 pb-4 mb-6">
+                <div>
+                    <span class="text-white text-[10px] font-bold uppercase tracking-[0.25em]">RISERVA IN SALA</span>
+                    <h3 class="text-2xl font-bold uppercase font-serif-title text-white mt-1">Prenota Un Tavolo</h3>
+                </div>
+                <button onclick="closeBookingModal()" class="text-pbSilver hover:text-white text-2xl font-light">&times;</button>
             </div>
-            <form onsubmit="submitTableBooking(event)" class="booking-form">
-                <div class="booking-section-title"><span>01</span><div><strong>Quando ci vieni a trovare?</strong><small>Seleziona data e orario</small></div></div>
-                <div class="booking-fields booking-fields-two">
-                    <div class="booking-field">
-                        <label for="book-date-field">Data <b>*</b></label>
-                        <div class="booking-input-shell"><i class="fa-regular fa-calendar"></i><input type="date" required id="book-date-field"></div>
+
+            <form onsubmit="submitTableBooking(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block uppercase tracking-wider text-pbSilver mb-1" for="book-email-field">Email per il codice di verifica</label>
+                    <input type="email" required id="book-email-field" name="email" autocomplete="email" placeholder="nome@esempio.it" class="w-full bg-pbBlack border border-white/15 p-3 rounded-sm text-white focus:outline-none focus:border-pbRed">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block uppercase tracking-wider text-pbSilver mb-1">Data</label>
+                        <div class="booking-input-shell booking-date-shell"><i class="fa-regular fa-calendar" aria-hidden="true"></i><input type="date" required id="book-date-field" aria-label="Seleziona la data della prenotazione"></div>
                     </div>
-                    <div class="booking-field">
-                        <label for="book-time-field">Orario <b>*</b></label>
-                        <div class="custom-select-wrap booking-custom-select"><select required id="book-time-field" class="custom-select-native">
-                            <option value="19:30">19:30</option><option value="20:15">20:15</option><option value="21:00">21:00</option><option value="21:45">21:45</option>
+                    <div>
+                        <label class="block uppercase tracking-wider text-pbSilver mb-1">Orario</label>
+                        <div class="custom-select-wrap"><select required id="book-time-field" class="custom-select-native">
+                            <option value="19:30">19:30</option>
+                            <option value="20:15">20:15</option>
+                            <option value="21:00">21:00</option>
+                            <option value="21:45">21:45</option>
                         </select></div>
                     </div>
                 </div>
-                <div class="booking-divider"></div>
-                <div class="booking-section-title"><span>02</span><div><strong>Per quante persone?</strong><small>Dicci come preparare il tavolo</small></div></div>
-                <div class="booking-fields booking-fields-two">
-                    <div class="booking-field">
-                        <label for="book-guests-field">Numero persone <b>*</b></label>
-                        <div class="custom-select-wrap booking-custom-select"><select required id="book-guests-field" class="custom-select-native">
-                            <option value="2">2 persone</option><option value="3">3 persone</option><option value="4">4 persone</option><option value="5">5 o più persone</option>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block uppercase tracking-wider text-pbSilver mb-1">Numero Ospiti</label>
+                        <div class="custom-select-wrap"><select required id="book-guests-field" class="custom-select-native">
+                            <option value="2">2 Persone</option>
+                            <option value="3">3 Persone</option>
+                            <option value="4">4 Persone</option>
+                            <option value="5">5+ Persone</option>
                         </select></div>
                     </div>
-                    <div class="booking-field">
-                        <label for="book-name-field">Nome e cognome <b>*</b></label>
-                        <div class="booking-input-shell"><i class="fa-regular fa-user"></i><input type="text" required id="book-name-field" placeholder="Es. Mario Rossi" autocomplete="name"></div>
+                    <div>
+                        <label class="block uppercase tracking-wider text-pbSilver mb-1">Telefono</label>
+                        <input type="tel" required id="book-phone-field" placeholder="Es. 339 000000" class="w-full bg-pbBlack border border-white/15 p-3 rounded-sm text-white focus:outline-none focus:border-pbRed">
                     </div>
                 </div>
-                <div class="booking-fields booking-fields-two booking-contact-fields">
-                    <div class="booking-field">
-                        <label for="book-phone-field">Telefono <b>*</b></label>
-                        <div class="booking-input-shell"><i class="fa-solid fa-phone"></i><input type="tel" required id="book-phone-field" placeholder="Es. 333 1234567" autocomplete="tel"></div>
-                    </div>
-                    <div class="booking-field">
-                        <label for="book-email-field">Email <b>*</b></label>
-                        <div class="booking-input-shell"><i class="fa-regular fa-envelope"></i><input type="email" required id="book-email-field" placeholder="nome@email.it" autocomplete="email"></div>
-                    </div>
+
+                <div>
+                    <label class="block uppercase tracking-wider text-pbSilver mb-1">Nome Referente</label>
+                    <input type="text" required id="book-name-field" placeholder="Es. Mario Rossi" class="w-full bg-pbBlack border border-white/15 p-3 rounded-sm text-white focus:outline-none focus:border-pbRed">
                 </div>
-                <div class="booking-field booking-notes-field">
-                    <label for="book-notes-field">Note facoltative <span>· massimo 300 caratteri</span></label>
-                    <textarea id="book-notes-field" maxlength="300" rows="3" placeholder="Seggiolone, allergie o altre richieste…"></textarea>
-                    <small><span id="book-notes-count">0</span>/300</small>
+                <div>
+                    <label class="block uppercase tracking-wider text-pbSilver mb-1" for="book-notes-field">Note (facoltative) <span class="text-white/40 normal-case tracking-normal">· massimo 300 caratteri</span></label>
+                    <textarea id="book-notes-field" maxlength="300" rows="3" placeholder="Seggiolone, allergie o altre richieste…" class="w-full bg-pbBlack border border-white/15 p-3 rounded-sm text-white focus:outline-none focus:border-pbRed resize-y"></textarea>
+                    <small class="block text-right text-white/40 mt-1"><span id="book-notes-count">0</span>/300</small>
                 </div>
-                <p class="booking-required-note"><i class="fa-solid fa-lock"></i> I campi contrassegnati con * sono obbligatori.</p>
-                <button type="submit" class="booking-submit"><span>Richiedi prenotazione</span><i class="fa-solid fa-arrow-right"></i></button>
-                <p class="booking-footnote">Ti aspettiamo da Pizza Boy. <span>Buona pizza, buona compagnia.</span></p>
+
+                <button type="submit" class="booking-submit ripple w-full text-white font-black py-4 text-xs uppercase tracking-widest transition-all mt-4">
+                    Conferma Prenotazione Tavolo
+                </button>
             </form>
         </div>
     </div>
@@ -2197,5 +2201,23 @@ body.pb-mobile-nav-locked{position:fixed!important;width:100%!important;overflow
 
 
 <link rel="stylesheet" href="assets/css/pizzaboy.css?v=20261203responsive">
+
+<style id="pb-home-booking-desktop-spacing-fix">
+/* Home: ripristina lo spazio interno del pannello prenotazione su desktop.
+   Su mobile resta attivo il layout già uniformato alle altre pagine. */
+@media (min-width: 641px) {
+  #booking-modal .booking-panel {
+    box-sizing: border-box !important;
+    padding: 30px 32px 32px !important;
+  }
+  #booking-modal .booking-panel > div:first-child {
+    margin-bottom: 24px !important;
+    padding-bottom: 18px !important;
+  }
+  #booking-modal .booking-panel form {
+    width: 100% !important;
+  }
+}
+</style>
 </body>
 </html>
