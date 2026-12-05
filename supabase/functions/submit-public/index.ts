@@ -311,7 +311,7 @@ serve(async req => {
         p.items.length > 30
       ) {
         return reply(400, {
-          error: 'Dati ordine non validi'
+          error: 'Articolo non disponibile.'
         }, origin);
       }
 
