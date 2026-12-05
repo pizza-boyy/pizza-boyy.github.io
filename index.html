@@ -1493,13 +1493,60 @@ select option{background:#171719!important;color:#fff!important}
         function escapeCartHtml(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
 
         function addToCart(id, name, price, img) {
-            const old=document.getElementById('pb-customize-overlay');if(old)old.remove();
-            const overlay=document.createElement('div');overlay.id='pb-customize-overlay';overlay.className='pb-customize-overlay';
-            overlay.innerHTML=`<section class="pb-customize-card" role="dialog" aria-modal="true" aria-labelledby="pb-customize-title"><button type="button" class="pb-customize-close" aria-label="Chiudi">×</button><span class="pb-customize-eyebrow">PERSONALIZZA IL TUO ORDINE</span><h2 id="pb-customize-title"></h2><p>Seleziona quante pizze vuoi e personalizza gli ingredienti prima di aggiungerle al carrello.</p><label class="pb-quantity-label" for="pb-item-quantity">Quantità</label><input id="pb-item-quantity" class="pb-item-quantity" type="number" inputmode="numeric" min="1" max="30" step="1" value="1"><label>Ingredienti da rimuovere<textarea id="pb-remove-ingredients" rows="2" placeholder="Es. senza cipolla, senza olive"></textarea></label><label>Allergie / intolleranze<textarea id="pb-allergy-notes" rows="2" placeholder="Indica eventuali allergie o intolleranze"></textarea></label><label>Altre note<textarea id="pb-extra-notes" rows="2" placeholder="Altre richieste (facoltativo)"></textarea></label><div class="pb-customize-actions"><button type="button" class="pb-confirm">Aggiungi al carrello</button></div><small>Le indicazioni vengono riportate nell'ordine. Per allergie gravi, contatta direttamente la pizzeria prima di ordinare.</small></section>`;
-            overlay.querySelector('h2').textContent=name;document.body.appendChild(overlay);
-            const close=()=>overlay.remove();overlay.querySelector('.pb-customize-close').onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
-            const commit=(removed='',allergies='',notes='')=>{const qty=Math.max(1,Math.min(30,Math.floor(Number(overlay.querySelector('#pb-item-quantity').value)||1)));const key=String(id)+'|'+removed.toLowerCase().trim()+'|'+allergies.toLowerCase().trim()+'|'+notes.toLowerCase().trim();const found=cartItems.find(i=>i.cartKey===key);if(found)found.qty=Math.min(30,found.qty+qty);else cartItems.push({id,name,price,img,qty,removed,allergies,notes,cartKey:key});updateCartDisplay();triggerToast(`${qty} × ${name} aggiunto al carrello`);close();};
-            overlay.querySelector('.pb-confirm').onclick=()=>commit(overlay.querySelector('#pb-remove-ingredients').value.trim(),overlay.querySelector('#pb-allergy-notes').value.trim(),overlay.querySelector('#pb-extra-notes').value.trim());overlay.querySelector('#pb-item-quantity').focus();
+            // La scelta SÌ/NO della categoria salvata nel gestionale decide se personalizzare.
+            const product = (window.productsList || productsList || []).find(item => String(item.id) === String(id));
+            const category = String(product?.cat || product?.category || '').trim().toLowerCase();
+            const legacyPizzaDefault = ['classiche', 'gourmet', 'pizze', 'pizza'].includes(category) || category.includes('pizza');
+            const shouldCustomize = typeof product?.customize === 'boolean' ? product.customize : legacyPizzaDefault;
+
+            // Se la categoria ha personalizzazione NO, il prodotto entra direttamente nel carrello.
+            if (!shouldCustomize) {
+                const qty = 1;
+                const key = String(id) + '|||';
+                const found = cartItems.find(item =>
+                    String(item.cartKey || (String(item.id) + '|' + (item.removed || '').toLowerCase().trim() + '|' + (item.allergies || '').toLowerCase().trim() + '|' + (item.notes || '').toLowerCase().trim())) === key
+                );
+                if (found) {
+                    found.qty = Math.min(30, Number(found.qty || 0) + qty);
+                } else {
+                    cartItems.push({ id, name, price, img, qty, removed: '', allergies: '', notes: '', cartKey: key });
+                }
+                updateCartDisplay();
+                triggerToast(`${qty} × ${name} aggiunto al carrello`);
+                return;
+            }
+
+            const old = document.getElementById('pb-customize-overlay');
+            if (old) old.remove();
+
+            const overlay = document.createElement('div');
+            overlay.id = 'pb-customize-overlay';
+            overlay.className = 'pb-customize-overlay';
+            overlay.innerHTML = `<section class="pb-customize-card" role="dialog" aria-modal="true" aria-labelledby="pb-customize-title"><button type="button" class="pb-customize-close" aria-label="Chiudi">×</button><span class="pb-customize-eyebrow">PERSONALIZZA IL TUO ORDINE</span><h2 id="pb-customize-title"></h2><p>Seleziona la quantità e personalizza la pizza prima di aggiungerla al carrello.</p><label class="pb-quantity-label" for="pb-item-quantity">Quantità</label><input id="pb-item-quantity" class="pb-item-quantity" type="number" inputmode="numeric" min="1" max="30" step="1" value="1"><label>Ingredienti da rimuovere<textarea id="pb-remove-ingredients" rows="2" placeholder="Es. senza cipolla, senza olive"></textarea></label><label>Allergie / intolleranze<textarea id="pb-allergy-notes" rows="2" placeholder="Indica eventuali allergie o intolleranze"></textarea></label><label>Altre note<textarea id="pb-extra-notes" rows="2" placeholder="Altre richieste (facoltativo)"></textarea></label><div class="pb-customize-actions"><button type="button" class="pb-confirm">Aggiungi al carrello</button></div><small>Le indicazioni vengono riportate nell'ordine. Per allergie gravi, contatta direttamente la pizzeria prima di ordinare.</small></section>`;
+            overlay.querySelector('h2').textContent = name;
+            document.body.appendChild(overlay);
+
+            const close = () => overlay.remove();
+            overlay.querySelector('.pb-customize-close').onclick = close;
+            overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+
+            const commit = (removed = '', allergies = '', notes = '') => {
+                const qty = Math.max(1, Math.min(30, Math.floor(Number(overlay.querySelector('#pb-item-quantity').value) || 1)));
+                const key = String(id) + '|' + removed.toLowerCase().trim() + '|' + allergies.toLowerCase().trim() + '|' + notes.toLowerCase().trim();
+                const found = cartItems.find(item => item.cartKey === key);
+                if (found) found.qty = Math.min(30, found.qty + qty);
+                else cartItems.push({ id, name, price, img, qty, removed, allergies, notes, cartKey: key });
+                updateCartDisplay();
+                triggerToast(`${qty} × ${name} aggiunto al carrello`);
+                close();
+            };
+
+            overlay.querySelector('.pb-confirm').onclick = () => commit(
+                overlay.querySelector('#pb-remove-ingredients').value.trim(),
+                overlay.querySelector('#pb-allergy-notes').value.trim(),
+                overlay.querySelector('#pb-extra-notes').value.trim()
+            );
+            overlay.querySelector('#pb-item-quantity').focus();
         }
 
         function changeQty(id, delta) {
