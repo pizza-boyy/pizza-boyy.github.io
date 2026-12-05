@@ -801,6 +801,19 @@ select option{background:#171719!important;color:#fff!important}
                         <label class="block uppercase tracking-wider text-pbSilver mb-1">Numero civico <span class="text-pbRed">*</span></label>
                         <input type="text" required id="cust-house-number" placeholder="Es. 14/A" autocomplete="address-line2" class="w-full bg-pbDark border border-white/15 p-3 rounded-sm text-white focus:outline-none focus:border-pbRed">
                     </div>
+                    <div>
+                        <label class="block uppercase tracking-wider text-pbSilver mb-1" for="cust-city">Città <span class="text-pbRed">*</span></label>
+                        <input type="text" required id="cust-city" maxlength="80" placeholder="Es. Palermo" autocomplete="address-level2" class="w-full bg-pbDark border border-white/15 p-3 rounded-sm text-white focus:outline-none focus:border-pbRed">
+                    </div>
+
+                    <div>
+                        <label class="block uppercase tracking-wider text-pbSilver mb-1" for="cust-province">Provincia <span class="text-pbRed">*</span></label>
+                        <input type="text" required id="cust-province" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" title="Inserisci la sigla della provincia (es. PA)" placeholder="Es. PA" autocomplete="address-level1" autocapitalize="characters" class="w-full bg-pbDark border border-white/15 p-3 rounded-sm text-white focus:outline-none focus:border-pbRed">
+                    </div>
+                    <div>
+                        <label class="block uppercase tracking-wider text-pbSilver mb-1" for="cust-cap">CAP <span class="text-pbRed">*</span></label>
+                        <input type="text" required id="cust-cap" inputmode="numeric" maxlength="5" minlength="5" pattern="[0-9]{5}" placeholder="Es. 90100" autocomplete="postal-code" class="w-full bg-pbDark border border-white/15 p-3 rounded-sm text-white focus:outline-none focus:border-pbRed">
+                    </div>
                 </div>
                 <div>
                     <label class="block uppercase tracking-wider text-pbSilver mb-1">Metodo Di Pagamento</label>
@@ -1375,10 +1388,16 @@ select option{background:#171719!important;color:#fff!important}
             const addressWrap = document.getElementById('checkout-address-wrap');
             const addressField = document.getElementById('cust-addr');
             const houseField = document.getElementById('cust-house-number');
+            const cityField = document.getElementById('cust-city');
+            const provinceField = document.getElementById('cust-province');
+            const capField = document.getElementById('cust-cap');
             if(addressWrap && addressField && houseField) {
                 addressWrap.classList.toggle('hidden', mode !== 'delivery');
                 addressField.required = mode === 'delivery';
                 houseField.required = mode === 'delivery';
+                if(cityField) cityField.required = mode === 'delivery';
+                if(provinceField) provinceField.required = mode === 'delivery';
+                if(capField) capField.required = mode === 'delivery';
             }
             const heroHouse = document.getElementById('delivery-house-number');
             if(heroHouse) heroHouse.required = mode === 'delivery';
@@ -1434,14 +1453,20 @@ select option{background:#171719!important;color:#fff!important}
             e.preventDefault();
             const addr=document.getElementById('cust-addr')?.value.trim()||'';
             const civic=document.getElementById('cust-house-number')?.value.trim()||'';
+            const city=document.getElementById('cust-city')?.value.trim()||'';
+            const province=(document.getElementById('cust-province')?.value.trim()||'').toUpperCase();
+            const cap=document.getElementById('cust-cap')?.value.trim()||'';
             if(orderMode==='delivery'&&!civic){triggerToast('Il numero civico è obbligatorio.');document.getElementById('cust-house-number').focus();return;}
+            if(orderMode==='delivery'&&!city){triggerToast('Inserisci la città di consegna.');document.getElementById('cust-city').focus();return;}
+            if(orderMode==='delivery'&&!/^[A-Z]{2}$/.test(province)){triggerToast('Inserisci la sigla della provincia (es. PA).');document.getElementById('cust-province').focus();return;}
+            if(orderMode==='delivery'&&!/^\d{5}$/.test(cap)){triggerToast('Inserisci un CAP valido di 5 cifre.');document.getElementById('cust-cap').focus();return;}
             if(!document.getElementById('checkout-email')?.value.trim()){triggerToast('Inserisci la tua email per ricevere il codice di verifica.');document.getElementById('checkout-email')?.focus();return;}
             if(!window.PizzaBoyCloud?.configured()){triggerToast('Ordini online non attivi: configurazione cloud mancante.');return;}
             const sub=cartItems.reduce((a,i)=>a+(Number(i.price)*Number(i.qty)),0),disc=sub*discountRatio,total=Math.max(0,sub-disc+(orderMode==='delivery'?3:0));
             const code='PB-'+Date.now().toString().slice(-7);
-            const order={id:code,code,createdAt:new Date().toISOString(),status:'Nuovo',mode:orderMode,customer:document.getElementById('cust-name')?.value.trim()||'',phone:document.getElementById('cust-phone')?.value.trim()||'',email:document.getElementById('checkout-email')?.value.trim()||'',promoCode:document.getElementById('promo-code-input')?.value.trim().toUpperCase()||'',address:orderMode==='delivery'?`${addr}, ${civic}`:(document.getElementById('pickup-store-select')?.selectedOptions[0]?.text||'Ritiro'),payment:document.getElementById('cust-pay')?.selectedOptions[0]?.text||'',items:cartItems.map(i=>({name:i.name,qty:i.qty,price:i.price,removed:i.removed||'',allergies:i.allergies||'',notes:i.notes||''})),subtotal:sub,discount:disc,total};
+            const order={id:code,code,createdAt:new Date().toISOString(),status:'Nuovo',mode:orderMode,customer:document.getElementById('cust-name')?.value.trim()||'',phone:document.getElementById('cust-phone')?.value.trim()||'',email:document.getElementById('checkout-email')?.value.trim()||'',promoCode:document.getElementById('promo-code-input')?.value.trim().toUpperCase()||'',address:orderMode==='delivery'?`${addr}, ${civic}`:(document.getElementById('pickup-store-select')?.selectedOptions[0]?.text||'Ritiro'),city:orderMode==='delivery'?city:'',province:orderMode==='delivery'?province:'',cap:orderMode==='delivery'?cap:'',payment:document.getElementById('cust-pay')?.selectedOptions[0]?.text||'',items:cartItems.map(i=>({name:i.name,qty:i.qty,price:i.price,removed:i.removed||'',allergies:i.allergies||'',notes:i.notes||''})),subtotal:sub,discount:disc,total};
             try{await window.PizzaBoyCloud.createOrder(order);}catch(err){console.error(err);triggerToast(err.message||'Non è stato possibile inviare l’ordine. Riprova.');return;}
-            document.getElementById('succ-code').textContent='#'+code;document.getElementById('succ-total').textContent=`€ ${total.toFixed(2).replace('.',',')}`;document.getElementById('succ-addr').textContent=order.address;
+            document.getElementById('succ-code').textContent='#'+code;document.getElementById('succ-total').textContent=`€ ${total.toFixed(2).replace('.',',')}`;document.getElementById('succ-addr').textContent=order.city?`${order.address}, ${order.city} (${order.province}), ${order.cap}`:order.address;
             cartItems=[];discountRatio=0;updateCartDisplay();toggleCartDrawer();document.getElementById('order-success-modal').classList.remove('hidden');
         }
 
