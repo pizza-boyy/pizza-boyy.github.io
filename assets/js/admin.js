@@ -220,8 +220,58 @@
   $('save-site-settings')?.addEventListener('click',async()=>{const feedback=$('site-settings-feedback');feedback.textContent='Salvataggio…';try{const cfg=await PizzaBoyCloud.saveSiteSettings({maintenance:$('maintenance-toggle').checked,maintenance_message:$('maintenance-message').value.trim()});localStorage.setItem('pb-site-settings',JSON.stringify(cfg));feedback.textContent='Impostazioni salvate.';await loadSiteSettings();}catch(e){feedback.textContent='Errore: '+e.message;}});
   function csv(filename,rows){const content='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n');const blob=new Blob([content],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);}
   $('order-search').addEventListener('input',renderOrders);$('order-filter').addEventListener('change',renderOrders);['order-mode-filter','order-from','order-to'].forEach(id=>$(id)?.addEventListener('change',renderOrders));
-  async function loadActivity(){try{const rows=await PizzaBoyCloud.adminActivity();$('activity-table').innerHTML=rows.length?table(['DATA','AZIONE','SEZIONE','RECORD','AMMINISTRATORE','DETTAGLI'],rows.map(r=>{const before=r.old_data||{},after=r.new_data||{};const deploy=r.action==='DEPLOY'||r.table_name==='website_deployments';const sectionLabels={pb_orders:'Ordini',pb_bookings:'Prenotazioni',pb_products:'Articoli',pb_categories:'Categorie',pb_discounts:'Sconti',pb_site_settings:'Gestione sito',website_deployments:'Sito web'};const sectionName=deploy?'Sito web':(sectionLabels[r.table_name]||r.table_name||'—');const summary=deploy?'Sito pubblicato/aggiornato':r.action==='DELETE'?'Elemento eliminato':r.action==='INSERT'?'Nuovo elemento':'Elemento modificato';const detail=deploy?`${esc(after.commit_message||'Aggiornamento sito')} · ${esc(after.commit_sha||r.record_id||'')}`:summary;return `<tr><td>${dateTime(r.created_at)}</td><td>${esc(deploy?'AGGIORNAMENTO SITO':r.action)}</td><td>${esc(sectionName)}</td><td>${esc(r.record_id||'—')}</td><td>${esc(r.actor_email||'Admin')}</td><td>${detail}</td></tr>`})):'<div class="empty">Nessuna attività registrata. Verifica di aver eseguito lo script SQL per attivare il registro.</div>';}catch(e){$('activity-table').innerHTML='<div class="empty">Registro non ancora configurato. Esegui lo script SQL <b>supabase/admin-audit-backup.sql</b> nel SQL Editor di Supabase.</div>';console.warn(e);}}
-  $('refresh-activity')?.addEventListener('click',loadActivity);
+  async function loadActivity(){try{
+    const rows=await PizzaBoyCloud.adminActivity();
+    const fieldLabels={
+      status:'Stato',order_status:'Stato ordine',booking_status:'Stato prenotazione',
+      name:'Nome',title:'Nome',product_name:'Articolo',category_name:'Categoria',
+      price:'Prezzo',sale_price:'Prezzo scontato',discount:'Sconto',discount_value:'Valore sconto',
+      percentage:'Percentuale',code:'Codice',description:'Descrizione',available:'Disponibilità',
+      is_available:'Disponibilità',active:'Attivo',enabled:'Attivo',customization_enabled:'Personalizzazione',
+      date:'Data',booking_date:'Data prenotazione',time:'Orario',booking_time:'Orario prenotazione',
+      people:'Persone',guests:'Persone',quantity:'Quantità',qty:'Quantità',
+      delivery_type:'Modalità',order_type:'Tipo ordine',address:'Indirizzo',notes:'Note',
+      valid_from:'Inizio validità',valid_until:'Fine validità',start_date:'Inizio validità',end_date:'Fine validità',
+      min_order:'Ordine minimo',sort_order:'Ordine visualizzazione',site_off:'Sito disattivato'
+    };
+    const hiddenFields=new Set(['id','created_at','updated_at','user_id','customer_id','actor_id','password','password_hash','token','access_token','refresh_token','secret','service_role_key','ip_address','email','phone','telephone']);
+    const prettyValue=(key,value)=>{
+      if(value===null||value===undefined||value==='') return '—';
+      if(typeof value==='boolean') return value?'Sì':'No';
+      if(typeof value==='object') return Array.isArray(value)?`${value.length} elementi`:'Dati aggiornati';
+      if(/price|amount|total|cost/i.test(key)&&!isNaN(Number(value))) return money(value);
+      if(/date|time|valid_from|valid_until/i.test(key)&&!isNaN(Date.parse(value))) return dateTime(value);
+      return String(value);
+    };
+    const changeDetails=(r,before,after,summary)=>{
+      if(r.action==='DELETE') return 'Elemento eliminato';
+      if(r.action==='INSERT'){
+        const source=after;
+        const entries=Object.entries(source).filter(([k,v])=>!hiddenFields.has(k.toLowerCase())&&v!==null&&v!==''&&!/(^|_)id$/i.test(k)).slice(0,3);
+        return entries.length?`Creato · ${entries.map(([k,v])=>`${esc(fieldLabels[k]||k.replace(/_/g,' '))}: ${esc(prettyValue(k,v))}`).join(' · ')}`:'Nuovo elemento creato';
+      }
+      const keys=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>{
+        if(hiddenFields.has(k.toLowerCase())||/(^|_)id$/i.test(k)) return false;
+        return JSON.stringify(before[k])!==JSON.stringify(after[k]);
+      });
+      if(!keys.length) return 'Modifica registrata';
+      const changes=keys.slice(0,4).map(k=>{
+        const label=fieldLabels[k]||k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+        return `${esc(label)}: ${esc(prettyValue(k,before[k]))} → ${esc(prettyValue(k,after[k]))}`;
+      });
+      if(keys.length>4) changes.push(`+${keys.length-4} altre modifiche`);
+      return changes.join('<br>');
+    };
+    const sectionLabels={pb_orders:'Ordini',pb_bookings:'Prenotazioni',pb_products:'Articoli',pb_categories:'Categorie',pb_discounts:'Sconti',pb_site_settings:'Gestione sito',website_deployments:'Sito web'};
+    $('activity-table').innerHTML=rows.length?table(['DATA','AZIONE','SEZIONE','RECORD','AMMINISTRATORE','DETTAGLI'],rows.map(r=>{
+      const before=r.old_data||{},after=r.new_data||{};
+      const deploy=r.action==='DEPLOY'||r.table_name==='website_deployments';
+      const sectionName=deploy?'Sito web':(sectionLabels[r.table_name]||r.table_name||'—');
+      const detail=deploy?`${esc(after.commit_message||'Aggiornamento sito')} · ${esc(after.commit_sha||r.record_id||'')}`:changeDetails(r,before,after);
+      const actionLabel=deploy?'AGGIORNAMENTO SITO':r.action==='INSERT'?'CREAZIONE':r.action==='UPDATE'?'MODIFICA':r.action==='DELETE'?'ELIMINAZIONE':r.action;
+      return `<tr><td>${dateTime(r.created_at)}</td><td>${esc(actionLabel)}</td><td>${esc(sectionName)}</td><td>${esc(r.record_id||'—')}</td><td>${esc(r.actor_email||'Admin')}</td><td>${detail}</td></tr>`;
+    })):'<div class="empty">Nessuna attività registrata. Verifica di aver eseguito lo script SQL per attivare il registro.</div>';
+  }catch(e){$('activity-table').innerHTML='<div class="empty">Registro non ancora configurato. Esegui lo script SQL <b>supabase/admin-audit-backup.sql</b> nel SQL Editor di Supabase.</div>';console.warn(e);}}$('refresh-activity')?.addEventListener('click',loadActivity);
   function updateBackupReminder(){const stamp=localStorage.getItem('pb_last_backup_at');$('last-backup-label').textContent=stamp?new Date(stamp).toLocaleDateString('it-IT'):'Mai eseguito';if(stamp&&Date.now()-new Date(stamp).getTime()>7*86400000)$('backup-reminder').textContent='È trascorsa più di una settimana dall’ultimo backup: scaricane uno nuovo.';}
   $('download-backup')?.addEventListener('click',async()=>{const btn=$('download-backup');btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> PREPARAZIONE…';try{const data=await PizzaBoyCloud.backupData();const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='pizza-boy-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);localStorage.setItem('pb_last_backup_at',new Date().toISOString());updateBackupReminder();showToast('Backup scaricato. Conservalo in un luogo sicuro.');}catch(e){showToast('Backup non riuscito: '+e.message);}finally{btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-download"></i> SCARICA BACKUP COMPLETO';}});
   updateBackupReminder();
