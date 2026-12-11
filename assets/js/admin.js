@@ -220,58 +220,288 @@
   $('save-site-settings')?.addEventListener('click',async()=>{const feedback=$('site-settings-feedback');feedback.textContent='Salvataggio…';try{const cfg=await PizzaBoyCloud.saveSiteSettings({maintenance:$('maintenance-toggle').checked,maintenance_message:$('maintenance-message').value.trim()});localStorage.setItem('pb-site-settings',JSON.stringify(cfg));feedback.textContent='Impostazioni salvate.';await loadSiteSettings();}catch(e){feedback.textContent='Errore: '+e.message;}});
   function csv(filename,rows){const content='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n');const blob=new Blob([content],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);}
   $('order-search').addEventListener('input',renderOrders);$('order-filter').addEventListener('change',renderOrders);['order-mode-filter','order-from','order-to'].forEach(id=>$(id)?.addEventListener('change',renderOrders));
-  async function loadActivity(){try{
-    const rows=await PizzaBoyCloud.adminActivity();
-    const fieldLabels={
-      status:'Stato',order_status:'Stato ordine',booking_status:'Stato prenotazione',
-      name:'Nome',title:'Nome',product_name:'Articolo',category_name:'Categoria',
-      price:'Prezzo',sale_price:'Prezzo scontato',discount:'Sconto',discount_value:'Valore sconto',
-      percentage:'Percentuale',code:'Codice',description:'Descrizione',available:'Disponibilità',
-      is_available:'Disponibilità',active:'Attivo',enabled:'Attivo',customization_enabled:'Personalizzazione',
-      date:'Data',booking_date:'Data prenotazione',time:'Orario',booking_time:'Orario prenotazione',
-      people:'Persone',guests:'Persone',quantity:'Quantità',qty:'Quantità',
-      delivery_type:'Modalità',order_type:'Tipo ordine',address:'Indirizzo',notes:'Note',
-      valid_from:'Inizio validità',valid_until:'Fine validità',start_date:'Inizio validità',end_date:'Fine validità',
-      min_order:'Ordine minimo',sort_order:'Ordine visualizzazione',site_off:'Sito disattivato'
-    };
-    const hiddenFields=new Set(['id','created_at','updated_at','user_id','customer_id','actor_id','password','password_hash','token','access_token','refresh_token','secret','service_role_key','ip_address','email','phone','telephone']);
-    const prettyValue=(key,value)=>{
-      if(value===null||value===undefined||value==='') return '—';
-      if(typeof value==='boolean') return value?'Sì':'No';
-      if(typeof value==='object') return Array.isArray(value)?`${value.length} elementi`:'Dati aggiornati';
-      if(/price|amount|total|cost/i.test(key)&&!isNaN(Number(value))) return money(value);
-      if(/date|time|valid_from|valid_until/i.test(key)&&!isNaN(Date.parse(value))) return dateTime(value);
-      return String(value);
-    };
-    const changeDetails=(r,before,after,summary)=>{
-      if(r.action==='DELETE') return 'Elemento eliminato';
-      if(r.action==='INSERT'){
-        const source=after;
-        const entries=Object.entries(source).filter(([k,v])=>!hiddenFields.has(k.toLowerCase())&&v!==null&&v!==''&&!/(^|_)id$/i.test(k)).slice(0,3);
-        return entries.length?`Creato · ${entries.map(([k,v])=>`${esc(fieldLabels[k]||k.replace(/_/g,' '))}: ${esc(prettyValue(k,v))}`).join(' · ')}`:'Nuovo elemento creato';
-      }
-      const keys=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>{
-        if(hiddenFields.has(k.toLowerCase())||/(^|_)id$/i.test(k)) return false;
-        return JSON.stringify(before[k])!==JSON.stringify(after[k]);
-      });
-      if(!keys.length) return 'Modifica registrata';
-      const changes=keys.slice(0,4).map(k=>{
-        const label=fieldLabels[k]||k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-        return `${esc(label)}: ${esc(prettyValue(k,before[k]))} → ${esc(prettyValue(k,after[k]))}`;
-      });
-      if(keys.length>4) changes.push(`+${keys.length-4} altre modifiche`);
-      return changes.join('<br>');
-    };
-    const sectionLabels={pb_orders:'Ordini',pb_bookings:'Prenotazioni',pb_products:'Articoli',pb_categories:'Categorie',pb_discounts:'Sconti',pb_site_settings:'Gestione sito',website_deployments:'Sito web'};
-    $('activity-table').innerHTML=rows.length?table(['DATA','AZIONE','SEZIONE','RECORD','AMMINISTRATORE','DETTAGLI'],rows.map(r=>{
-      const before=r.old_data||{},after=r.new_data||{};
-      const deploy=r.action==='DEPLOY'||r.table_name==='website_deployments';
-      const sectionName=deploy?'Sito web':(sectionLabels[r.table_name]||r.table_name||'—');
-      const detail=deploy?`${esc(after.commit_message||'Aggiornamento sito')} · ${esc(after.commit_sha||r.record_id||'')}`:changeDetails(r,before,after);
-      const actionLabel=deploy?'AGGIORNAMENTO SITO':r.action==='INSERT'?'CREAZIONE':r.action==='UPDATE'?'MODIFICA':r.action==='DELETE'?'ELIMINAZIONE':r.action;
-      return `<tr><td>${dateTime(r.created_at)}</td><td>${esc(actionLabel)}</td><td>${esc(sectionName)}</td><td>${esc(r.record_id||'—')}</td><td>${esc(r.actor_email||'Admin')}</td><td>${detail}</td></tr>`;
-    })):'<div class="empty">Nessuna attività registrata. Verifica di aver eseguito lo script SQL per attivare il registro.</div>';
-  }catch(e){$('activity-table').innerHTML='<div class="empty">Registro non ancora configurato. Esegui lo script SQL <b>supabase/admin-audit-backup.sql</b> nel SQL Editor di Supabase.</div>';console.warn(e);}}$('refresh-activity')?.addEventListener('click',loadActivity);
+   async function loadActivity(){
+    try {
+      const rows = await PizzaBoyCloud.adminActivity();
+
+      const sectionLabels = {
+        pb_orders: 'Ordini',
+        pb_bookings: 'Prenotazioni',
+        pb_products: 'Articoli',
+        pb_categories: 'Categorie',
+        pb_discounts: 'Sconti',
+        pb_site_settings: 'Gestione sito',
+        website_deployments: 'Sito web'
+      };
+
+      const fieldLabels = {
+        name: 'Nome',
+        title: 'Nome',
+        product_name: 'Articolo',
+        category_name: 'Categoria',
+        price: 'Prezzo',
+        sale_price: 'Prezzo scontato',
+        discount: 'Sconto',
+        discount_value: 'Valore sconto',
+        percentage: 'Percentuale',
+        code: 'Codice',
+        description: 'Descrizione',
+        available: 'Disponibilità',
+        is_available: 'Disponibilità',
+        active: 'Attivo',
+        enabled: 'Attivo',
+        customization_enabled: 'Personalizzazione',
+        status: 'Stato',
+        order_status: 'Stato ordine',
+        booking_status: 'Stato prenotazione',
+        date: 'Data',
+        booking_date: 'Data prenotazione',
+        time: 'Orario',
+        booking_time: 'Orario prenotazione',
+        people: 'Persone',
+        guests: 'Persone',
+        quantity: 'Quantità',
+        qty: 'Quantità',
+        delivery_type: 'Modalità',
+        order_type: 'Tipo ordine',
+        address: 'Indirizzo',
+        notes: 'Note',
+        valid_from: 'Inizio validità',
+        valid_until: 'Fine validità',
+        start_date: 'Inizio validità',
+        end_date: 'Fine validità',
+        starts_at: 'Inizio validità',
+        ends_at: 'Fine validità',
+        min_order: 'Ordine minimo',
+        amount: 'Valore',
+        kind: 'Tipo sconto',
+        sort_order: 'Ordine visualizzazione',
+        maintenance: 'Modalità manutenzione',
+        maintenance_message: 'Messaggio manutenzione'
+      };
+
+      const hiddenFields = new Set([
+        'id',
+        'created_at',
+        'updated_at',
+        'user_id',
+        'customer_id',
+        'actor_id',
+        'password',
+        'password_hash',
+        'token',
+        'access_token',
+        'refresh_token',
+        'secret',
+        'service_role_key',
+        'ip_address',
+        'email',
+        'phone',
+        'telephone'
+      ]);
+
+      const prettyValue = (key, value, data = {}) => {
+        if (value === null || value === undefined || value === '') {
+          return '—';
+        }
+
+        if (typeof value === 'boolean') {
+          return value ? 'Sì' : 'No';
+        }
+
+        if (key === 'image_url') {
+          return value ? 'Immagine impostata' : 'Nessuna immagine';
+        }
+
+        if (key === 'kind') {
+          if (value === 'percent') return 'Percentuale';
+          if (value === 'fixed') return 'Importo fisso';
+          return String(value);
+        }
+
+        if (
+          key === 'amount' &&
+          data.kind === 'percent'
+        ) {
+          return `${value}%`;
+        }
+
+        if (
+          ['price', 'sale_price', 'amount', 'discount_value', 'min_order', 'total'].includes(key) &&
+          !isNaN(Number(value))
+        ) {
+          return money(value);
+        }
+
+        if (
+          ['starts_at', 'ends_at', 'valid_from', 'valid_until', 'start_date', 'end_date'].includes(key) &&
+          !isNaN(Date.parse(value))
+        ) {
+          return dateTime(value);
+        }
+
+        if (typeof value === 'object') {
+          return Array.isArray(value)
+            ? `${value.length} elementi`
+            : 'Dati aggiornati';
+        }
+
+        return String(value);
+      };
+
+     const getRecordName = (tableName, data, recordId) => {
+  switch (tableName) {
+    case 'pb_products':
+      return data.name || data.product_name || 'Articolo';
+
+    case 'pb_categories':
+      return data.name || data.category_name || 'Categoria';
+
+    case 'pb_discounts':
+      return data.code || 'Codice sconto';
+
+    case 'pb_orders': {
+      const order = orders.find(o =>
+        String(o.id) === String(recordId || data.id)
+      );
+
+      return data.code ||
+        order?.code ||
+        order?.clientCode ||
+        'Ordine';
+    }
+
+    case 'pb_bookings':
+      return data.booking_code || data.code || 'Prenotazione';
+
+    case 'pb_site_settings':
+      return 'Impostazioni sito';
+
+    default:
+      return '—';
+  }
+};
+
+      const getDetails = (row, before, after) => {
+        const action = String(row.action || '').toUpperCase();
+
+        if (action === 'DEPLOY') {
+          return esc(after.commit_message || 'Aggiornamento sito');
+        }
+
+        if (action === 'DELETE') {
+         const record = getRecordName(row.table_name, before, row.record_id);
+
+          return `Eliminato: ${esc(record)}`;
+        }
+
+        if (action === 'INSERT') {
+          const fields = Object.entries(after).filter(([key, value]) => {
+            return !hiddenFields.has(key.toLowerCase()) &&
+              !/(^|_)id$/i.test(key) &&
+              value !== null &&
+              value !== undefined &&
+              value !== '';
+          });
+
+          const details = fields.slice(0, 6).map(([key, value]) => {
+            const label = fieldLabels[key] ||
+              key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+            return `${esc(label)}: ${esc(prettyValue(key, value, after))}`;
+          });
+
+          return details.length
+            ? `Creato · ${details.join(' · ')}`
+            : 'Elemento creato';
+        }
+
+        if (action === 'UPDATE') {
+          const keys = [...new Set([
+            ...Object.keys(before),
+            ...Object.keys(after)
+          ])].filter(key => {
+            return !hiddenFields.has(key.toLowerCase()) &&
+              !/(^|_)id$/i.test(key) &&
+              JSON.stringify(before[key]) !== JSON.stringify(after[key]);
+          });
+
+          if (!keys.length) {
+            return 'Modifica registrata';
+          }
+
+          const changes = keys.slice(0, 6).map(key => {
+            const label = fieldLabels[key] ||
+              key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+            const oldValue = prettyValue(key, before[key], before);
+            const newValue = prettyValue(key, after[key], after);
+
+            return `${esc(label)}: ${esc(oldValue)} → ${esc(newValue)}`;
+          });
+
+          if (keys.length > 6) {
+            changes.push(`+${keys.length - 6} altre modifiche`);
+          }
+
+          return changes.join('<br>');
+        }
+
+        return 'Attività registrata';
+      };
+
+      $('activity-table').innerHTML = rows.length
+        ? table(
+            ['DATA', 'AZIONE', 'SEZIONE', 'RECORD', 'AMMINISTRATORE', 'DETTAGLI'],
+            rows.map(row => {
+              const before = row.old_data || {};
+              const after = row.new_data || {};
+
+              const deploy =
+                row.action === 'DEPLOY' ||
+                row.table_name === 'website_deployments';
+
+              const section = deploy
+                ? 'Sito web'
+                : sectionLabels[row.table_name] || row.table_name || '—';
+
+      const record = deploy
+  ? 'Pubblicazione'
+  : getRecordName(
+      row.table_name,
+      row.action === 'DELETE' ? before : after,
+      row.record_id
+    );
+              const actionLabels = {
+                INSERT: 'CREAZIONE',
+                UPDATE: 'MODIFICA',
+                DELETE: 'ELIMINAZIONE',
+                DEPLOY: 'AGGIORNAMENTO SITO'
+              };
+
+              return `
+                <tr>
+                  <td>${dateTime(row.created_at)}</td>
+                  <td>${esc(actionLabels[row.action] || row.action)}</td>
+                  <td>${esc(section)}</td>
+                  <td>${esc(record)}</td>
+                  <td>${esc(row.actor_email || 'Admin')}</td>
+                  <td>${getDetails(row, before, after)}</td>
+                </tr>
+              `;
+            })
+          )
+        : '<div class="empty">Nessuna attività registrata.</div>';
+
+    } catch (e) {
+      $('activity-table').innerHTML =
+        '<div class="empty">Registro non disponibile. Controlla la configurazione SQL.</div>';
+
+      console.warn(e);
+    }
+  }
+
+  $('refresh-activity')?.addEventListener('click', loadActivity);
   function updateBackupReminder(){const stamp=localStorage.getItem('pb_last_backup_at');$('last-backup-label').textContent=stamp?new Date(stamp).toLocaleDateString('it-IT'):'Mai eseguito';if(stamp&&Date.now()-new Date(stamp).getTime()>7*86400000)$('backup-reminder').textContent='È trascorsa più di una settimana dall’ultimo backup: scaricane uno nuovo.';}
   $('download-backup')?.addEventListener('click',async()=>{const btn=$('download-backup');btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> PREPARAZIONE…';try{const data=await PizzaBoyCloud.backupData();const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='pizza-boy-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);localStorage.setItem('pb_last_backup_at',new Date().toISOString());updateBackupReminder();showToast('Backup scaricato. Conservalo in un luogo sicuro.');}catch(e){showToast('Backup non riuscito: '+e.message);}finally{btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-download"></i> SCARICA BACKUP COMPLETO';}});
   updateBackupReminder();
