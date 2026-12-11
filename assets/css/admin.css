@@ -197,3 +197,122 @@ tbody tr.dragging{opacity:.35}
 
 /* Booking notes are readable in mobile cards and print-friendly. */
 #bookings-table td[data-label="NOTE"]{white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+
+
+/* Prenotazioni: filtri leggermente più larghi, tutti sulla stessa riga su desktop. */
+#bookings-page .panel > .toolbar .filters{
+  display:grid;
+  grid-template-columns:minmax(260px,1.35fr) minmax(210px,.8fr) auto;
+  align-items:end;
+  gap:12px;
+  width:100%;
+  max-width:none;
+}
+#bookings-page .panel > .toolbar .filters > input,
+#bookings-page .panel > .toolbar .filters > label,
+#bookings-page .panel > .toolbar .filters > button{min-width:0}
+#bookings-page .panel > .toolbar .filters > input,
+#bookings-page .panel > .toolbar .filters > label input{box-sizing:border-box;width:100%;min-height:46px}
+#bookings-page .panel > .toolbar .filters > label{display:grid;gap:6px;align-self:end;color:#c9c1be;font-size:11px;font-weight:700}
+#bookings-page .panel > .toolbar .filters > button{white-space:nowrap;min-height:46px}
+@media(max-width:760px){
+  #bookings-page .panel > .toolbar .filters{grid-template-columns:minmax(0,1fr) minmax(150px,.8fr);gap:10px}
+  #bookings-page .panel > .toolbar .filters > input{grid-column:1/-1}
+  #bookings-page .panel > .toolbar .filters > button{grid-column:1/-1}
+}
+@media(max-width:420px){
+  #bookings-page .panel > .toolbar .filters{grid-template-columns:minmax(0,1fr)}
+  #bookings-page .panel > .toolbar .filters > input,
+  #bookings-page .panel > .toolbar .filters > button{grid-column:auto}
+}
+
+
+/* Ordini: filtri allineati e leggibili, con la stessa pulizia visiva delle prenotazioni. */
+#orders-page > .toolbar{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+#orders-page > .toolbar .filters{display:grid;grid-template-columns:minmax(210px,1.45fr) minmax(150px,1fr) minmax(140px,.9fr) minmax(155px,1fr) minmax(155px,1fr);gap:10px;align-items:end;flex:1 1 100%;width:100%;max-width:none}
+#orders-page > .toolbar .filters > input,
+#orders-page > .toolbar .filters > select{width:100%;min-width:0;box-sizing:border-box;min-height:46px}
+#orders-page .order-date-filter{display:grid;gap:6px;min-width:0;color:#c9c1be;font-size:11px;font-weight:700}
+#orders-page .order-date-filter input{width:100%;min-width:0;box-sizing:border-box;min-height:46px}
+#orders-page .export-actions{margin-left:auto}
+@media(max-width:1150px){#orders-page > .toolbar .filters{grid-template-columns:minmax(190px,1.4fr) minmax(145px,1fr) minmax(135px,1fr)}#orders-page .order-date-filter{grid-row:auto}}
+@media(max-width:760px){#orders-page > .toolbar .filters{grid-template-columns:1fr 1fr}#orders-page > .toolbar .filters > input{grid-column:1/-1}#orders-page .order-date-filter{min-width:0}}
+@media(max-width:420px){#orders-page > .toolbar .filters{grid-template-columns:1fr}#orders-page > .toolbar .filters > input{grid-column:auto}}
+
+/* Stato prenotazione: il menu assume il colore dello stato selezionato. */
+.booking-status-select{font-weight:800;transition:background .18s,border-color .18s,color .18s}
+.booking-status-select.status-in-attesa{background-color:#352f1d!important;border-color:#8b7134!important;color:#f0d27e!important}
+.booking-status-select.status-confermata{background-color:#1c3327!important;border-color:#397a50!important;color:#9be2b1!important}
+.booking-status-select.status-completata{background-color:#18352c!important;border-color:#347a60!important;color:#91dfbd!important}
+.booking-status-select.status-annullata{background-color:#303034!important;border-color:#65656d!important;color:#c5c5cc!important}
+.error.is-loading{color:#aaa39f!important}
+
+
+/* Login amministratore: layout moderno, pulito e responsive. */
+.login-screen{
+  position:relative;isolation:isolate;
+  background:radial-gradient(ellipse at 18% 18%,rgba(200,16,46,.18),transparent 38%),
+             radial-gradient(ellipse at 82% 82%,rgba(200,16,46,.10),transparent 42%),#080808;
+}
+.login-screen:after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:radial-gradient(ellipse at center,#000,transparent 78%);
+}
+.login-card{
+  width:min(100%,460px);padding:clamp(28px,5vw,46px);
+  border:1px solid rgba(255,255,255,.10);border-radius:20px;
+  background:linear-gradient(145deg,rgba(28,25,26,.97),rgba(14,14,14,.98));
+  box-shadow:0 28px 90px rgba(0,0,0,.62),0 0 55px rgba(200,16,46,.08);
+  backdrop-filter:blur(18px);
+}
+.login-card:before{height:3px;opacity:.9}
+.login-logo{width:min(100%,245px);margin-bottom:28px;filter:drop-shadow(0 8px 24px rgba(200,16,46,.2))}
+.login-card>.eyebrow{font-size:10px;letter-spacing:.22em;color:#e56b7d;margin-bottom:12px}
+.login-card h1{font-size:clamp(34px,6vw,42px);letter-spacing:.035em}
+.login-card>p.muted{font-size:13px;color:#aaa3a3;margin-top:13px}
+.login-card form{gap:12px;margin-top:28px}
+.login-card label{font-size:10px;color:#c9c1c1;letter-spacing:.12em}
+.login-card input{min-height:50px;border-radius:10px;background:rgba(5,5,5,.72);border-color:rgba(255,255,255,.12);font-size:14px;transition:border-color .2s,box-shadow .2s}
+.login-card input:focus{border-color:rgba(225,55,80,.85);box-shadow:0 0 0 4px rgba(200,16,46,.13)}
+.login-card .primary{min-height:50px;margin-top:9px;border-radius:10px;font-size:11px;letter-spacing:.16em;box-shadow:0 10px 28px rgba(200,16,46,.2)}
+.login-card .primary:hover{transform:translateY(-1px)}
+.login-card small{margin-top:22px;padding-top:17px;border-top:1px solid rgba(255,255,255,.07);font-size:9px;letter-spacing:.08em}
+.login-card .error{min-height:18px;text-align:center;line-height:1.5}
+.login-card .error.is-loading{color:#c8c0c0!important}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:50px}
+.password-wrap button{position:absolute;right:7px;top:7px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#aaa;cursor:pointer}
+.password-wrap button:hover{background:rgba(255,255,255,.07);color:#fff}
+@media(max-width:520px){.login-screen{padding:16px}.login-card{border-radius:16px}.login-logo{width:min(100%,210px)}}
+
+
+/* Correzioni allineamento controlli login e backup. */
+.password-wrap{position:relative;display:flex;align-items:center;width:100%}
+.password-wrap input{width:100%;padding-right:52px!important}
+.password-wrap button#toggle-password{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0;
+  line-height:1;border:0;border-radius:8px;background:transparent;
+}
+.password-wrap button#toggle-password i{display:block;line-height:1;margin:0;float:none}
+#download-backup{
+  display:inline-flex;align-items:center;justify-content:center;gap:11px;
+  min-height:48px;text-align:center;white-space:normal;
+}
+#download-backup i{display:inline-flex;align-items:center;justify-content:center;float:none!important;
+  position:static;line-height:1;margin:0;transform:none}
+
+/* Stato prenotazione: colori applicati direttamente al select, anche nei browser Chromium. */
+select.booking-status-select{
+  -webkit-appearance:none;appearance:none;min-width:145px;padding:9px 34px 9px 12px!important;
+  font-weight:800!important;line-height:1.2;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+}
+select.booking-status-select.status-in-attesa{background-color:#352f1d!important;border-color:#8b7134!important;color:#f0d27e!important;-webkit-text-fill-color:#f0d27e!important}
+select.booking-status-select.status-confermata{background-color:#1c3327!important;border-color:#397a50!important;color:#9be2b1!important;-webkit-text-fill-color:#9be2b1!important}
+select.booking-status-select.status-completata{background-color:#18352c!important;border-color:#347a60!important;color:#91dfbd!important;-webkit-text-fill-color:#91dfbd!important}
+select.booking-status-select.status-annullata{background-color:#303034!important;border-color:#65656d!important;color:#c5c5cc!important;-webkit-text-fill-color:#c5c5cc!important}
