@@ -516,6 +516,20 @@
       if(error)throw error;
     },
 
+    adminActivity:async()=>{
+      const {data,error}=await db().from('pb_admin_activity').select('id,table_name,record_id,action,old_data,new_data,created_at,actor_email').order('created_at',{ascending:false}).limit(200);
+      if(error)throw error;
+      return data||[];
+    },
+    backupData:async()=>{
+      const names=['pb_orders','pb_bookings','pb_products','pb_categories','pb_discounts','pb_site_settings'];
+      const results=await Promise.all(names.map(async name=>{
+        const {data,error}=await db().from(name).select('*');
+        if(error)throw new Error('Backup non completato ('+name+'): '+error.message);
+        return [name,data||[]];
+      }));
+      return {format:'PizzaBoyBackup',version:1,created_at:new Date().toISOString(),tables:Object.fromEntries(results)};
+    },
     siteSettings:async()=>{
       const {data,error}=await db()
         .from('pb_site_settings')
