@@ -316,3 +316,55 @@ select.booking-status-select.status-in-attesa{background-color:#352f1d!important
 select.booking-status-select.status-confermata{background-color:#1c3327!important;border-color:#397a50!important;color:#9be2b1!important;-webkit-text-fill-color:#9be2b1!important}
 select.booking-status-select.status-completata{background-color:#18352c!important;border-color:#347a60!important;color:#91dfbd!important;-webkit-text-fill-color:#91dfbd!important}
 select.booking-status-select.status-annullata{background-color:#303034!important;border-color:#65656d!important;color:#c5c5cc!important;-webkit-text-fill-color:#c5c5cc!important}
+
+/* Liste ordinate, paginazione e azioni rapide */
+.pb-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px 2px;color:#aaa;font-size:12px}.pb-pagination>div{display:flex;gap:8px}.pb-pagination button{border:1px solid rgba(200,16,46,.45);background:#171717;color:#fff;border-radius:7px;padding:9px 13px;font-size:11px;font-weight:700}.pb-pagination button:disabled{opacity:.35;cursor:not-allowed}.pb-pagination button:not(:disabled):hover{background:#35151c;border-color:#c8102e}.row-tools{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.row-tools .secondary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:7px 9px;font-size:9px;letter-spacing:.04em}.section-search{max-width:460px;margin:12px 0 16px}.section-search input{width:100%;min-height:43px;background:#0c0c0c;color:#fff;border:1px solid rgba(200,16,46,.4);border-radius:8px;padding:11px 13px}.section-search input:focus{outline:none;border-color:#c8102e;box-shadow:0 0 0 3px rgba(200,16,46,.12)}tr[hidden]{display:none!important}
+@media(max-width:640px){.pb-pagination{align-items:flex-start;flex-direction:column}.pb-pagination>div{width:100%}.pb-pagination button{flex:1}.row-tools .secondary{font-size:8px;padding:7px}}
+
+
+/* Azioni rapide: icone e colori riconoscibili. */
+.row-tools .action-pdf{color:#ff7777!important;border-color:rgba(235,65,65,.48)!important;background:rgba(150,25,25,.12)!important;gap:6px}
+.row-tools .action-pdf i{color:#ff5555;font-size:13px}
+.row-tools a[href^="https://wa.me"]{color:#8de0a8!important;border-color:rgba(37,211,102,.38)!important;background:rgba(37,211,102,.09)!important;gap:6px}
+.row-tools a[href^="https://wa.me"] i{color:#25d366;font-size:14px}
+.row-tools a[href^="mailto:"]{color:#8fc8ff!important;border-color:rgba(66,153,225,.4)!important;background:rgba(66,153,225,.09)!important;gap:6px}
+.row-tools a[href^="mailto:"] i{color:#55aaff;font-size:13px}
+.customer-filters{display:flex;gap:10px;max-width:680px;align-items:center}
+.customer-filters input{flex:1;min-width:220px}
+.customer-filters select{width:min(220px,40%);min-height:43px;background:#0c0c0c;color:#fff;border:1px solid rgba(200,16,46,.4);border-radius:8px;padding:10px 13px}
+.pb-select-trigger.status-in-attesa{background:#352f1d!important;border-color:#8b7134!important;color:#f0d27e!important}
+.pb-select-trigger.status-confermata{background:#1c3327!important;border-color:#397a50!important;color:#9be2b1!important}
+.pb-select-trigger.status-completata{background:#18352c!important;border-color:#347a60!important;color:#91dfbd!important}
+.pb-select-trigger.status-annullata{background:#303034!important;border-color:#65656d!important;color:#c5c5cc!important}
+@media(max-width:640px){.customer-filters{display:grid;grid-template-columns:1fr}.customer-filters input,.customer-filters select{width:100%;min-width:0}}
+
+
+/* Colori coerenti per il selettore di stato degli ordini. */
+select.order-status-select{font-weight:800!important;-webkit-appearance:none;appearance:none}
+select.order-status-select.status-nuovo{background-color:#30202a!important;border-color:#a64b68!important;color:#ffb3c5!important;-webkit-text-fill-color:#ffb3c5!important}
+select.order-status-select.status-in-preparazione{background-color:#352f1d!important;border-color:#8b7134!important;color:#f0d27e!important;-webkit-text-fill-color:#f0d27e!important}
+select.order-status-select.status-pronto{background-color:#1c3327!important;border-color:#397a50!important;color:#9be2b1!important;-webkit-text-fill-color:#9be2b1!important}
+select.order-status-select.status-completato{background-color:#18352c!important;border-color:#347a60!important;color:#91dfbd!important;-webkit-text-fill-color:#91dfbd!important}
+select.order-status-select.status-annullato{background-color:#303034!important;border-color:#65656d!important;color:#c5c5cc!important;-webkit-text-fill-color:#c5c5cc!important}
+.pb-select-trigger.status-nuovo{background:#30202a!important;border-color:#a64b68!important;color:#ffb3c5!important}
+.pb-select-trigger.status-in-preparazione{background:#352f1d!important;border-color:#8b7134!important;color:#f0d27e!important}
+.pb-select-trigger.status-pronto{background:#1c3327!important;border-color:#397a50!important;color:#9be2b1!important}
+.pb-select-trigger.status-completato{background:#18352c!important;border-color:#347a60!important;color:#91dfbd!important}
+.pb-select-trigger.status-annullato{background:#303034!important;border-color:#65656d!important;color:#c5c5cc!important}
+
+
+/* Menu aperto degli stati: ogni voce mantiene il colore del proprio stato,
+   sia in Ordini sia in Prenotazioni (non solo il valore selezionato). */
+.pb-select-option.status-option{font-weight:750;border:1px solid transparent;margin:2px 0}
+.pb-select-option.status-nuovo{background:#30202a;color:#ffb3c5;border-color:#a64b68}
+.pb-select-option.status-in-preparazione,
+.pb-select-option.status-in-attesa{background:#352f1d;color:#f0d27e;border-color:#8b7134}
+.pb-select-option.status-pronto,
+.pb-select-option.status-confermata{background:#1c3327;color:#9be2b1;border-color:#397a50}
+.pb-select-option.status-completato,
+.pb-select-option.status-completata{background:#18352c;color:#91dfbd;border-color:#347a60}
+.pb-select-option.status-annullato,
+.pb-select-option.status-annullata{background:#303034;color:#c5c5cc;border-color:#65656d}
+.pb-select-option.status-option:hover,
+.pb-select-option.status-option:focus-visible{filter:brightness(1.22);color:inherit;outline:1px solid currentColor}
+.pb-select-option.status-option.selected{box-shadow:inset 0 0 0 1px currentColor;filter:brightness(1.12);color:inherit}
