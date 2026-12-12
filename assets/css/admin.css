@@ -368,3 +368,50 @@ select.order-status-select.status-annullato{background-color:#303034!important;b
 .pb-select-option.status-option:hover,
 .pb-select-option.status-option:focus-visible{filter:brightness(1.22);color:inherit;outline:1px solid currentColor}
 .pb-select-option.status-option.selected{box-shadow:inset 0 0 0 1px currentColor;filter:brightness(1.12);color:inherit}
+
+/* Website CMS visual editor */
+.cms-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}.cms-actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.cms-actions label,.cms-inspector label{display:flex;flex-direction:column;gap:7px;color:#bdb5b5;font-size:11px;font-weight:700}.cms-actions select,.cms-inspector input:not([type=checkbox]):not([type=color]){min-width:170px;padding:11px 12px;border:1px solid rgba(200,16,46,.35);border-radius:8px;background:#101010;color:#fff}.cms-workspace{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}.cms-preview-wrap{min-width:0;border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden;background:#090909}.cms-preview-label{padding:11px 14px;background:#111;color:#bdb5b5;font-size:10px;font-weight:800;letter-spacing:.1em}.cms-preview-wrap iframe{display:block;width:100%;height:760px;border:0;background:#fff}.cms-inspector{position:sticky;top:15px;display:flex;flex-direction:column;gap:14px;padding:17px;border:1px solid rgba(200,16,46,.25);border-radius:12px;background:#111}.cms-inspector.is-disabled{opacity:.55}.cms-inspector h4{margin:0;color:#fff;font-size:15px}.cms-inspector label{width:100%}.cms-inspector input[type=color]{width:100%;height:38px;border:1px solid #393939;border-radius:7px;background:#111;padding:3px}.cms-color-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cms-check{display:flex!important;flex-direction:row!important;align-items:center}.cms-help{font-size:11px;line-height:1.6}.cms-feedback{color:#d8caca}@media(max-width:900px){.cms-workspace{grid-template-columns:1fr}.cms-inspector{position:static}.cms-preview-wrap iframe{height:620px}.cms-actions{width:100%}}
+/* CMS: upload media e cronologia versioni */
+.cms-inspector input[type=file]{width:100%;padding:9px;border:1px dashed rgba(200,16,46,.45);border-radius:8px;background:#0d0d0d;color:#ddd;font-size:11px}
+.cms-history{margin-top:18px;background:#101010}.cms-version{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}.cms-version span{display:flex;flex-direction:column;gap:4px;color:#fff}.cms-version small{color:#aaa;font-size:11px}.cms-version button{flex-shrink:0}
+
+/* CMS: stati di caricamento e feedback professionali */
+.cms-actions button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;}
+.cms-actions button:hover{transform:translateY(-2px);box-shadow:0 7px 20px rgba(0,0,0,.24)}
+.cms-actions button:active{transform:translateY(0) scale(.98)}
+.cms-actions button:disabled{opacity:.65;cursor:wait;transform:none;box-shadow:none}
+.cms-actions button.is-loading i{animation:cms-spin .85s linear infinite}
+.cms-actions button.is-success{border-color:#238b57!important;background:rgba(35,139,87,.16)!important;color:#75e3a8!important;animation:cms-pop .28s ease}
+.cms-actions button.is-error{border-color:#c92e3b!important;background:rgba(201,46,59,.15)!important;color:#ff8b93!important;animation:cms-shake .28s ease}
+.cms-danger-action{border-color:rgba(220,65,75,.5)!important;color:#ff9aa1!important}
+.cms-feedback{display:flex;align-items:center;gap:9px;min-height:42px;padding:11px 14px;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:#111;transition:background .2s,border-color .2s}
+.cms-feedback.is-success{border-color:rgba(50,190,115,.45);background:rgba(30,130,75,.12);color:#8ce5b2}
+.cms-feedback.is-error{border-color:rgba(220,65,75,.5);background:rgba(180,35,48,.12);color:#ff9aa1}
+.cms-version{animation:cms-fade-in .25s ease both}
+@keyframes cms-spin{to{transform:rotate(360deg)}}
+@keyframes cms-pop{50%{transform:scale(1.035)}}
+@keyframes cms-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes cms-fade-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.cms-actions button,.cms-feedback,.cms-version{animation:none!important;transition:none!important}}
+
+/* Pizza Boy CMS: elementi nascosti e conferme brandizzate */
+.cms-hidden-panel{margin-top:16px;background:linear-gradient(145deg,#151515,#101010);border:1px solid rgba(200,16,46,.22)}
+.cms-hidden-count{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 9px;border-radius:20px;background:rgba(200,16,46,.16);border:1px solid rgba(200,16,46,.35);color:#ff8794;font-weight:800}
+.cms-hidden-list{display:grid;gap:8px}.cms-hidden-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:#0d0d0d;animation:cms-fade-in .22s ease both}.cms-hidden-item code{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d9b8bd;font-size:11px}.cms-hidden-item button{flex-shrink:0}
+.cms-modal-backdrop{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.76);backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}.cms-modal-backdrop.is-open{opacity:1;visibility:visible}.cms-confirm-card{width:min(100%,440px);padding:28px;border:1px solid rgba(200,16,46,.42);border-radius:15px;background:linear-gradient(145deg,#1b1718,#101010);box-shadow:0 25px 80px rgba(0,0,0,.55);text-align:center;transform:translateY(12px) scale(.98);transition:transform .22s ease}.cms-modal-backdrop.is-open .cms-confirm-card{transform:translateY(0) scale(1)}.cms-confirm-icon{display:inline-flex;width:52px;height:52px;align-items:center;justify-content:center;border-radius:50%;background:rgba(200,16,46,.15);color:#ff6677;font-size:21px}.cms-confirm-card h3{margin:15px 0 8px;color:#fff;font:700 25px 'Cormorant Garamond',serif}.cms-confirm-card p{margin:0;color:#c5bdbd;font-size:13px;line-height:1.65}.cms-confirm-actions{display:flex;justify-content:center;gap:10px;margin-top:24px}.cms-feedback.is-info{border-color:rgba(200,16,46,.28);background:rgba(200,16,46,.07);color:#e5d7d9}
+@media(max-width:560px){.cms-hidden-item{align-items:flex-start;flex-direction:column}.cms-hidden-item button{width:100%}.cms-confirm-actions{flex-direction:column-reverse}.cms-confirm-actions button{width:100%}}
+
+/* CMS: gestione semplice degli elementi nascosti e sostituzione immagini */
+.cms-hidden-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid rgba(255,255,255,.09);border-radius:10px;background:linear-gradient(110deg,#151515,#0d0d0d)}
+.cms-hidden-item-icon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:9px;background:rgba(200,16,46,.13);color:#ef4050;font-size:15px}
+.cms-hidden-item-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.cms-hidden-item-info b{color:#fff;font-size:13px;overflow-wrap:anywhere}
+.cms-hidden-item-info small{color:#a99fa0;font-size:11px}
+.cms-hidden-item button{flex-shrink:0}
+.cms-hidden-empty{display:flex;align-items:center;flex-direction:column;gap:7px;padding:24px 12px;color:#a99fa0;text-align:center}
+.cms-hidden-empty i{font-size:25px;color:#54b889}.cms-hidden-empty b{color:#fff;font-size:13px}.cms-inspector label.is-unavailable{opacity:.42}.cms-inspector input:disabled{cursor:not-allowed;opacity:.5}.cms-inspector input[type=file]{min-height:44px;font-size:12px}
+@media(max-width:560px){.cms-hidden-item{flex-direction:row;align-items:center}.cms-hidden-item button{width:auto;white-space:nowrap}.cms-hidden-item-info b{font-size:12px}.cms-hidden-item-info small{font-size:10px}}
+
+/* CMS: annulla e ripeti modifiche */
+.cms-undo-redo{display:flex;gap:8px;margin:-4px 0 2px}.cms-undo-redo button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 12px;font-size:11px}.cms-undo-redo button:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(1)}
+@media(max-width:600px){.cms-undo-redo{width:100%}.cms-undo-redo button{flex:1}}
