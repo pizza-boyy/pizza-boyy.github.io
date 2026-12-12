@@ -1,14 +1,76 @@
-/* Applica solo contenuti pubblicati; modifica il nodo testuale e conserva icone/markup. */
+/* Pizza Boy CMS pubblico: applica esclusivamente i contenuti pubblicati su Supabase. */
 (() => {
-  const page=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
-  const client=()=>window.supabase?.createClient(window.PB_SUPABASE_URL,window.PB_SUPABASE_ANON_KEY);
-  function textNodes(el){const out=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode())if(w.currentNode.nodeValue.trim())out.push(w.currentNode);return out;}
-  function apply(items){if(!items||typeof items!=='object')return;Object.entries(items).forEach(([selector,p])=>{let el;try{el=document.querySelector(selector)}catch(_){return}if(!el||!p)return;
-    if(typeof p.text==='string'){const nodes=textNodes(el),idx=Number.isInteger(p.textNodeIndex)?p.textNodeIndex:Math.max(0,nodes.length-1);if(nodes[idx])nodes[idx].nodeValue=p.text;else if(!el.children.length)el.textContent=p.text;}
-    if(typeof p.src==='string'&&el.matches('img,source'))el.setAttribute('src',p.src);
-    if(typeof p.href==='string'&&el.matches('a,link'))el.setAttribute('href',p.href);
-    if(p.color)el.style.setProperty('color',p.color);if(p.background)el.style.setProperty('background-color',p.background);if(p.fontSize)el.style.setProperty('font-size',p.fontSize);
-    if(p.hidden===true)el.style.setProperty('display','none','important');if(p.hidden===false)el.style.removeProperty('display');
-  });}
-  async function load(){try{const sb=client();if(!sb)return;const {data,error}=await sb.from('pb_site_content').select('published_content').eq('page_slug',page).maybeSingle();if(!error&&data?.published_content)apply(data.published_content);}catch(e){console.warn('Pizza Boy CMS non disponibile:',e.message)}}load();
+  'use strict';
+
+  const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const page = file.endsWith('.html') ? file.slice(0, -5) : (file || 'index');
+
+  function textNodes(element) {
+    const nodes = [];
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+    }
+    return nodes;
+  }
+
+  function applyPublishedContent(items) {
+    if (!items || typeof items !== 'object') return;
+
+    Object.entries(items).forEach(([selector, properties]) => {
+      if (!properties || typeof properties !== 'object') return;
+      let element;
+      try { element = document.querySelector(selector); } catch (_) { return; }
+      if (!element) return;
+
+      if (typeof properties.text === 'string') {
+        const nodes = textNodes(element);
+        const index = Number.isInteger(properties.textNodeIndex)
+          ? properties.textNodeIndex
+          : Math.max(0, nodes.length - 1);
+        if (nodes[index]) nodes[index].nodeValue = properties.text;
+        else if (!element.children.length) element.textContent = properties.text;
+      }
+
+      if (typeof properties.src === 'string' && element.matches('img,source')) {
+        element.setAttribute('src', properties.src);
+      }
+      if (typeof properties.href === 'string' && element.matches('a,link')) {
+        element.setAttribute('href', properties.href);
+      }
+      if (properties.color) element.style.setProperty('color', properties.color);
+      if (properties.background) element.style.setProperty('background-color', properties.background);
+      if (properties.fontSize) element.style.setProperty('font-size', properties.fontSize);
+      if (properties.hidden === true) element.style.setProperty('display', 'none', 'important');
+      else if (properties.hidden === false) element.style.removeProperty('display');
+    });
+  }
+
+  async function loadPublishedContent() {
+    try {
+      // Usa lo stesso client Supabase già configurato dal backend del sito.
+      // Non creare un secondo client senza URL e chiave: causerebbe il mancato caricamento CMS.
+      const cloud = window.PizzaBoyCloud;
+      if (!cloud || typeof cloud.client !== 'function') {
+        throw new Error('Backend Pizza Boy non inizializzato: controlla config.js e backend.js.');
+      }
+      const supabase = cloud.client();
+      const { data, error } = await supabase
+        .from('pb_site_content')
+        .select('published_content')
+        .eq('page_slug', page)
+        .maybeSingle();
+
+      if (error) throw error;
+      if (data?.published_content) applyPublishedContent(data.published_content);
+    } catch (error) {
+      console.warn(`[Pizza Boy CMS] Impossibile caricare i contenuti pubblicati per "${page}":`, error);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadPublishedContent, { once: true });
+  } else {
+    loadPublishedContent();
+  }
 })();
