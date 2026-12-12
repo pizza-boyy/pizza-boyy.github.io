@@ -69,6 +69,26 @@
     try { await task(); button.classList.remove('is-loading'); button.classList.add('is-success'); const i=button.querySelector('i'); if(i)i.className='fa-solid fa-check'; button.lastChild.textContent=' '+successLabel; setTimeout(()=>{button.innerHTML=original;button.classList.remove('is-success');button.disabled=false;},1700); }
     catch(err){button.classList.remove('is-loading');button.classList.add('is-error');const i=button.querySelector('i');if(i)i.className='fa-solid fa-triangle-exclamation';button.lastChild.textContent=' Errore';setTimeout(()=>{button.innerHTML=original;button.classList.remove('is-error');button.disabled=false;},2200);throw err;}
   }
+  // La modalità cambia soltanto la larghezza dell'anteprima: le modifiche restano uniche e valgono per tutti i dispositivi.
+  let previewDevice = 'desktop';
+  function setPreviewDevice(device) {
+    const widths = { desktop: '100%', tablet: '820px', mobile: '390px' };
+    if (!widths[device]) return;
+    previewDevice = device;
+    frame.style.width = widths[device];
+    frame.style.maxWidth = device === 'desktop' ? '100%' : 'none';
+    frame.dataset.device = device;
+    document.querySelectorAll('[data-cms-device]').forEach(button => {
+      const active = button.dataset.cmsDevice === device;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    const label = document.querySelector('.cms-preview-label');
+    if (label) label.innerHTML = `<i class="fa-solid fa-${device === 'desktop' ? 'desktop' : device === 'tablet' ? 'tablet-screen-button' : 'mobile-screen-button'}"></i> ANTEPRIMA ${device.toUpperCase()} — clicca un elemento per selezionarlo`;
+  }
+  document.querySelectorAll('[data-cms-device]').forEach(button => button.addEventListener('click', () => setPreviewDevice(button.dataset.cmsDevice)));
+  setPreviewDevice('desktop');
+
   const client = () => PizzaBoyCloud.client();
   const safeName = name => name.toLowerCase().replace(/[^a-z0-9._-]+/g,'-');
   function selectorFor(el) {
@@ -153,13 +173,29 @@
     e.target.value='';
   });
   $('cms-save-draft').addEventListener('click',async()=>{try{await withButton($('cms-save-draft'),'Salvataggio…','Bozza salvata',async()=>{const sb=client();const {error}=await sb.from('pb_site_content').upsert({page_slug:slug(),draft_content:draft,updated_at:new Date().toISOString()},{onConflict:'page_slug'});if(error)throw error;dirty=false;});notify('Bozza salvata. Non è visibile ai clienti.','success');}catch(e){notify('Salvataggio non riuscito: '+e.message,'error')}});
+  // Conserva al massimo 30 versioni per pagina: le più vecchie vengono eliminate automaticamente.
+  const HISTORY_LIMIT = 30;
+  async function trimHistory(pageSlug) {
+    const sb=client();
+    const {data,error}=await sb.from('pb_site_content_versions').select('id').eq('page_slug',pageSlug).order('published_at',{ascending:false}).order('id',{ascending:false}).limit(1000);
+    if(error)throw error;
+    const obsolete=(data||[]).slice(HISTORY_LIMIT).map(row=>row.id);
+    if(obsolete.length){const {error:deleteError}=await sb.from('pb_site_content_versions').delete().in('id',obsolete);if(deleteError)throw deleteError;}
+  }
+  async function archiveVersion(pageSlug, content, publishedAt, note) {
+    if(!content || !Object.keys(content).length)return;
+    const sb=client();
+    const {error}=await sb.from('pb_site_content_versions').insert({page_slug:pageSlug,content,published_at:publishedAt||new Date().toISOString(),note});
+    if(error)throw error;
+    await trimHistory(pageSlug);
+  }
   async function publish(content, isRestore=false) {
     const sb=client();const {data:old,error:readErr}=await sb.from('pb_site_content').select('published_content,published_at').eq('page_slug',slug()).maybeSingle();if(readErr)throw readErr;
-    if(old?.published_content){const {error:histErr}=await sb.from('pb_site_content_versions').insert({page_slug:slug(),content:old.published_content,published_at:old.published_at||new Date().toISOString(),note:isRestore?'Versione precedente ripristinata':'Backup automatico prima della pubblicazione'});if(histErr)throw histErr;}
+    if(old?.published_content)await archiveVersion(slug(),old.published_content,old.published_at,isRestore?'Versione precedente ripristinata':'Backup automatico prima della pubblicazione');
     const now=new Date().toISOString();const {error}=await sb.from('pb_site_content').upsert({page_slug:slug(),draft_content:content,published_content:content,published_at:now,updated_at:now},{onConflict:'page_slug'});if(error)throw error;dirty=false;
   }
   $('cms-publish').addEventListener('click',async()=>{if(!await askConfirm('Pubblicare le modifiche di questa pagina? Verrà salvata automaticamente la versione online precedente.','Pubblica modifiche'))return;try{await withButton($('cms-publish'),'Pubblicazione…','Pubblicato',async()=>{await publish(draft);});notify('Pagina pubblicata. Versione precedente archiviata.','success');loadHistory();}catch(e){notify('Pubblicazione non riuscita: '+e.message,'error')}});
-  async function loadHistory(){const box=$('cms-history-list');if(!box)return;box.textContent='Caricamento…';try{const {data,error}=await client().from('pb_site_content_versions').select('id,published_at,note').eq('page_slug',slug()).order('published_at',{ascending:false}).limit(30);if(error)throw error;if(!data?.length){box.textContent='Nessuna versione precedente salvata.';return;}box.innerHTML=data.map(v=>`<div class="cms-version"><span><b>${new Date(v.published_at).toLocaleString('it-IT')}</b><small>${String(v.note||'Backup automatico').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</small></span><button class="secondary" data-restore="${v.id}">Ripristina</button></div>`).join('');box.querySelectorAll('[data-restore]').forEach(btn=>btn.addEventListener('click',async()=>{if(!await askConfirm('Ripristinare questa versione? La versione attualmente online verrà prima salvata nella cronologia.','Ripristina versione'))return;try{const {data,error}=await client().from('pb_site_content_versions').select('content').eq('id',btn.dataset.restore).single();if(error)throw error;await publish(data.content,true);draft=data.content;notify('Versione ripristinata e pubblicata.');previewLoad();loadHistory();}catch(e){notify('Ripristino non riuscito: '+e.message)}}));}catch(e){box.textContent='Cronologia non disponibile: '+e.message;}}
+  async function loadHistory(){const box=$('cms-history-list');if(!box)return;box.textContent='Caricamento…';try{const {data,error}=await client().from('pb_site_content_versions').select('id,published_at,note').eq('page_slug',slug()).order('published_at',{ascending:false}).limit(HISTORY_LIMIT);if(error)throw error;if(!data?.length){box.textContent='Nessuna versione precedente salvata.';return;}box.innerHTML=data.map(v=>`<div class="cms-version"><span><b>${new Date(v.published_at).toLocaleString('it-IT')}</b><small>${String(v.note||'Backup automatico').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</small></span><button class="secondary" data-restore="${v.id}">Ripristina</button></div>`).join('');box.querySelectorAll('[data-restore]').forEach(btn=>btn.addEventListener('click',async()=>{if(!await askConfirm('Ripristinare questa versione? La versione attualmente online verrà prima salvata nella cronologia.','Ripristina versione'))return;try{const {data,error}=await client().from('pb_site_content_versions').select('content').eq('id',btn.dataset.restore).single();if(error)throw error;await publish(data.content,true);draft=data.content;notify('Versione ripristinata e pubblicata.');previewLoad();loadHistory();}catch(e){notify('Ripristino non riuscito: '+e.message)}}));}catch(e){box.textContent='Cronologia non disponibile: '+e.message;}}
   $('cms-history-refresh')?.addEventListener('click',loadHistory);
   $('cms-factory-reset')?.addEventListener('click',async()=>{
     const ok=await askConfirm('Tutte le personalizzazioni CMS di tutte le pagine verranno rimosse. Il sito tornerà ai contenuti originali presenti nei file HTML. Prima verrà archiviata ogni versione pubblicata. La cronologia non verrà cancellata. Continuare?','Reimposta come in origine');
@@ -170,7 +206,7 @@
       if(readError)throw readError;
       for(const row of rows||[]){
         const snapshot=row.published_content||row.draft_content;
-        if(snapshot&&Object.keys(snapshot).length){const {error}=await sb.from('pb_site_content_versions').insert({page_slug:row.page_slug,content:snapshot,published_at:row.published_at||new Date().toISOString(),note:'Copia di sicurezza prima del ripristino di fabbrica'});if(error)throw error;}
+        if(snapshot&&Object.keys(snapshot).length)await archiveVersion(row.page_slug,snapshot,row.published_at,'Copia di sicurezza prima del ripristino di fabbrica');
       }
       const {error:deleteError}=await sb.from('pb_site_content').delete().neq('page_slug','__never_match__');
       if(deleteError)throw deleteError;
@@ -181,7 +217,7 @@
   });
   $('cms-export')?.addEventListener('click',async()=>{try{const {data,error}=await client().from('pb_site_content').select('*');if(error)throw error;const blob=new Blob([JSON.stringify({format:'pizzaboy-cms-backup-v1',exported_at:new Date().toISOString(),pages:data},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`pizzaboy-website-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);notify('Backup Website esportato.');}catch(e){notify('Esportazione non riuscita: '+e.message)}});
   $('cms-import-trigger')?.addEventListener('click',()=>$('cms-import-file').click());
-  $('cms-import-file')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const backup=JSON.parse(await file.text());if(backup.format!=='pizzaboy-cms-backup-v1'||!Array.isArray(backup.pages))throw new Error('Formato backup non valido');if(!await askConfirm('Importare il backup? Le versioni online correnti verranno archiviate prima della sostituzione.','Importa backup'))return;for(const row of backup.pages){if(!row.page_slug||!row.published_content)continue;const {data:old}=await client().from('pb_site_content').select('published_content,published_at').eq('page_slug',row.page_slug).maybeSingle();if(old?.published_content)await client().from('pb_site_content_versions').insert({page_slug:row.page_slug,content:old.published_content,published_at:old.published_at||new Date().toISOString(),note:'Backup automatico prima di importazione'});const {error}=await client().from('pb_site_content').upsert({page_slug:row.page_slug,draft_content:row.draft_content||row.published_content,published_content:row.published_content,published_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'page_slug'});if(error)throw error;}notify('Backup importato. Le pagine sono state ripristinate.');previewLoad();loadHistory();}catch(err){notify('Importazione non riuscita: '+err.message)}finally{e.target.value='';}});
+  $('cms-import-file')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const backup=JSON.parse(await file.text());if(backup.format!=='pizzaboy-cms-backup-v1'||!Array.isArray(backup.pages))throw new Error('Formato backup non valido');if(!await askConfirm('Importare il backup? Le versioni online correnti verranno archiviate prima della sostituzione.','Importa backup'))return;for(const row of backup.pages){if(!row.page_slug||!row.published_content)continue;const {data:old}=await client().from('pb_site_content').select('published_content,published_at').eq('page_slug',row.page_slug).maybeSingle();if(old?.published_content)await archiveVersion(row.page_slug,old.published_content,old.published_at,'Backup automatico prima di importazione');const {error}=await client().from('pb_site_content').upsert({page_slug:row.page_slug,draft_content:row.draft_content||row.published_content,published_content:row.published_content,published_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'page_slug'});if(error)throw error;}notify('Backup importato. Le pagine sono state ripristinate.');previewLoad();loadHistory();}catch(err){notify('Importazione non riuscita: '+err.message)}finally{e.target.value='';}});
   $('cms-reload').addEventListener('click',async()=>{if(dirty&&!await askConfirm('Hai modifiche non salvate. Ricaricare comunque?','Ricarica anteprima'))return;previewLoad();});
   pageSelect.addEventListener('change',async()=>{if(dirty&&!await askConfirm('Hai modifiche non salvate. Cambiare pagina?','Cambia pagina'))return;previewLoad();loadHistory();});
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
